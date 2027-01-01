@@ -34,7 +34,9 @@
       (= expected (render template {:params {"x" "world" "y" 42}}))
       "Hello world!" "Hello {{ x }}!"
       "Hello WORLD!" "Hello {{ x | upcase }}!"
-      "The meaning of Liquid is 42." "The meaning of Liquid is {{ y }}.")
+      "The meaning of Liquid is 42." "The meaning of Liquid is {{ y }}."
+      "5" "{{ x.size }}"
+      "long" "{% if x.size > 4 %}long{% else %}short{% endif %}")
 
     (are [expected template]
       (= expected (render template

@@ -12,6 +12,7 @@ otherwise you are probably safe to update.
 * Add support for whitespace control (`{{-`, `-}}`, `{%-` and `-%}`).
   ClojureScript now requires a JavaScript engine that supports regex lookbehind,
   so older browsers, like Safari before version 16.4 (2023), are not supported.
+* Fix `.size` on strings, which returned nothing
 
 
 ## 0.3.1 (2025-03-22)

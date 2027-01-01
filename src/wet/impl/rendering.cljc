@@ -67,6 +67,7 @@
                             (as-> v* (cond-> v* (keyword? v*) name)))
                         (:key f))]
               (cond
+                (and (string? v) (= "size" key)) (count v)
                 (not (sequential? v)) (get v key)
                 (utils/safe-long key) (get v (utils/safe-long key))
                 (= "size" key) (count v)
