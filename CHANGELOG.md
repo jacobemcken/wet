@@ -13,6 +13,7 @@ otherwise you are probably safe to update.
   ClojureScript now requires a JavaScript engine that supports regex lookbehind,
   so older browsers, like Safari before version 16.4 (2023), are not supported.
 * Fix `.size` on strings, which returned nothing
+* Fix parse error on whitespace between `case` and the first `when`
 
 
 ## 0.3.1 (2025-03-22)

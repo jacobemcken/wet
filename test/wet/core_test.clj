@@ -94,6 +94,15 @@
                 "not ok"
                 "{% endif %}")
 
+      ;; whitespace before the first "when" is never rendered
+      "\n  ok\n" (str "{% case a %}\n"
+                      "  {% when 42 %}\n"
+                      "  ok\n"
+                      "{% endcase %}")
+      "ok" (str "{% case a %}\n"
+                "  {%- when 42 -%}\n"
+                "  ok\n"
+                "{%- endcase %}")
       "a = 52" (str "{% case a %}"
                     "{% when 41 %}"
                     "not ok"
