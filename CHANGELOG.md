@@ -7,7 +7,7 @@ when either the major or minor version number changes,
 otherwise you are probably safe to update.
 
 
-## Unreleased
+## 0.4.1 (2027-01-01)
 
 * Fix `split: " "`, which now splits on any run of whitespace like Ruby does
 
