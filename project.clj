@@ -1,4 +1,4 @@
-(defproject dk.emcken/wet "0.4.1"
+(defproject dk.emcken/wet "0.4.2-SNAPSHOT"
   :description "Wet is a Liquid template language implementation in Clojure"
   :url "https://github.com/jacobemcken/wet"
   :license {:name "Eclipse Public License"
