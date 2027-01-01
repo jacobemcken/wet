@@ -7,13 +7,14 @@ when either the major or minor version number changes,
 otherwise you are probably safe to update.
 
 
-## Unreleased
+## 0.4.0 (2027-01-01)
 
 * Add support for whitespace control (`{{-`, `-}}`, `{%-` and `-%}`).
   ClojureScript now requires a JavaScript engine that supports regex lookbehind,
   so older browsers, like Safari before version 16.4 (2023), are not supported.
 * Fix `.size` on strings, which returned nothing
 * Fix parse error on whitespace between `case` and the first `when`
+* Upgrade Instaparse to 1.5.2, so wet works in Babashka without `instaparse-bb`
 
 
 ## 0.3.1 (2025-03-22)
