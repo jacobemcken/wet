@@ -1,5 +1,6 @@
 (ns wet.filters-test
   (:require [clojure.test :refer [are deftest is testing]]
+            [wet.filters :as filters]
             [wet.test-utils :refer [render]])
   (:import (java.util Date)))
 
@@ -232,7 +233,24 @@
       (str "{% assign beatles = 'John|Paul|George|Ringo' | split: '|' %}"
            "{% for member in beatles %}"
            "{{ member }} "
-           "{% endfor %}")))
+           "{% endfor %}"))
+
+    (are [expected v separator] (= expected (filters/split v separator))
+      ["a" "b" "c"] "a b c" " "
+      ["a" "b" "c"] "a   b\n\n  c" " "
+      ["a" "b"] "  a\tb  " " "
+      ["a\u00A0b"] "a\u00A0b" " "
+      [] "" " "
+      [] "   " " "
+      ["a" " b" "c"] "a, b,c" ","
+      ["a" "b"] "a  b" "  ")
+
+    (testing "on a single space returns a vector"
+      (is (vector? (filters/split "  a\tb  " " "))))
+
+    (testing "on a single space collapses whitespace when joined"
+      (is (= "a b c" (render "{{ c | split: \" \" | join: \" \" }}"
+                             {:params {:c "a   b\n\n  c"}})))))
 
   (testing "strip"
     (are [expected template] (= expected (render template))

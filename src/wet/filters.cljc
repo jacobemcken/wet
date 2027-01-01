@@ -231,11 +231,23 @@
   (when (sequential? v)
     (sort-by (comp str/lower-case str) v)))
 
+(defn- split-whitespace
+  "Splits a string on runs of ASCII whitespace, and ignores whitespace at
+   the start and the end."
+  [s]
+  ;; Not \s, because it matches non-breaking spaces in JavaScript
+  (vec (clojure.core/remove empty? (str/split s #"[ \t\n\u000B\f\r]+"))))
+
 (defn split
-  "Divides an input string into an array using the argument as a separator."
+  "Divides an input string into an array using the argument as a separator.
+   Like in Ruby, a single space as separator splits on any run of whitespace."
   [v separator]
-  #?(:clj (str/split (str v) (re-pattern (Pattern/quote (str separator))))
-     :cljs (js->clj (.split (str v) separator))))
+  ;; Shopify Liquid uses Ruby's String#split, where a single space is special:
+  ;; https://github.com/ruby/ruby/blob/77a72ba6d0950ce010da92de57bbd73603b8e392/string.c#L12911-L12934
+  (if (= " " separator)
+    (split-whitespace (str v))
+    #?(:clj (str/split (str v) (re-pattern (Pattern/quote (str separator))))
+       :cljs (js->clj (.split (str v) separator)))))
 
 (defn strip
   "Removes all whitespace (tabs, spaces, and newlines) from both the left and
