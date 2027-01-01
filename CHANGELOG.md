@@ -7,6 +7,13 @@ when either the major or minor version number changes,
 otherwise you are probably safe to update.
 
 
+## Unreleased
+
+* Add support for whitespace control (`{{-`, `-}}`, `{%-` and `-%}`).
+  ClojureScript now requires a JavaScript engine that supports regex lookbehind,
+  so older browsers, like Safari before version 16.4 (2023), are not supported.
+
+
 ## 0.3.1 (2025-03-22)
 
 * Add support for `java.time.Instant` for `date` filters

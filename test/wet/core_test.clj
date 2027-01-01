@@ -153,6 +153,60 @@
                            "{{ x }}"
                            "{% endraw %}")))
 
+  (testing "whitespace control" ; https://shopify.github.io/liquid/basics/whitespace/
+    (are [expected template]
+      (= expected (render template {:params {"x" "X"
+                                             "padded" " P "
+                                             "n" 42
+                                             "xs" [1 2]
+                                             "yes" true
+                                             "no" false}}))
+      ;; objects
+      "a X b" "a {{ x }} b"
+      "aX b" "a \n\n {{- x }} b"
+      "a Xb" "a {{ x -}} \n\n b"
+      "aXb" "a {{- x -}} b"
+      "aXb" "a {{-x-}} b"
+      "a -1" "a {{ -1 }}"
+
+      ;; only template text is trimmed, never values
+      " P X" "{{ padded }} {{- x }}"
+      "X P " "{{ x -}} {{ padded }}"
+      "X42" "{{ x -}} {{ n }}"
+
+      ;; tags without a body
+      "a b" "a \n{%- assign y = 1 %} b"
+      "a b" "a {% assign y = 1 -%}\n\n b"
+
+      ;; tags with a body
+      " a  b" " {%- if yes %} a {% endif %} b"
+      "a  b" "{% if yes -%} a {% endif %} b"
+      " a b" "{% if yes %} a {%- endif %} b"
+      " a b" "{% if yes %} a {% endif -%} b"
+      "1a2" "1 {%- if yes -%} a {%- endif -%} 2"
+      "1a2" "1 {%- if yes-%} a {%- endif-%} 2"
+      "1b2" "1 {%- if no -%} a {%- else -%} b {%- endif -%} 2"
+      "1b2" "1 {%- if no -%} a {%- elsif yes -%} b {%- endif -%} 2"
+      "1a2" "1 {%- unless no -%} a {%- endunless -%} 2"
+      "1a2" "1 {%- case n -%}\n{%- when 42 -%} a {%- endcase -%} 2"
+      "12" "{% for i in xs -%} {{ i }} {%- endfor %}"
+      "123" "{% for i in (1..3) -%} {{ i }} {%- endfor %}"
+      "21" "{% for i in xs reversed -%} {{ i }} {%- endfor %}"
+      "[a]" "{% capture c -%} a {%- endcapture %}[{{ c }}]"
+      "ab" "a {%- comment -%} hidden {%- endcomment -%} b"
+
+      ;; the body of raw is left as is
+      "a{{ x }}b" "a {%- raw %}{{ x }}{% endraw -%} b"
+      "a {{- x -}} b" "{% raw %}a {{- x -}} b{% endraw %}"
+      "1 a 2" "1 {%- raw -%} a {%- endraw -%} 2"))
+
+  (testing "parse error position after whitespace control"
+    (is (= {:wet.error/line 5 :wet.error/column 4}
+           (try
+             (core/parse "a\n\n{%- assign y = 1 -%}\n\n{{ | }}")
+             (catch clojure.lang.ExceptionInfo e
+               (select-keys (ex-data e) [:wet.error/line :wet.error/column]))))))
+
   (testing "comments" ; https://shopify.github.io/liquid/tags/template/#comment
     (is (= "\n\nAnything you put between  tags\nis turned into a comment."
            (render (str "{% assign verb = \"turned\" %}\n"

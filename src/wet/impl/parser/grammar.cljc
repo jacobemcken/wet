@@ -5,10 +5,14 @@
 
   template ::= (b / raw-block / object-expr-block / tag-expression)*
   <body> ::= template
-  b ::= #'(?s)((?!\\{\\{|\\{\\%).)*'
+  (* Whitespace control: a delimiter with a dash also consumes
+     the template whitespace next to it, so 'b' must stop before it.
+     The lookbehind keeps long runs of whitespace fast:
+     only the first character of a run looks ahead for the delimiter. *)
+  b ::= #'(?s)((?!(?<!\\s)\\s+\\{[{%]-|\\{[{%]).)*'
   s ::= #'[\\s\\n\\r]*'
-  <ltag> ::= <'{%'> <s>
-  <rtag> ::= <s> <'%}'>
+  <ltag> ::= <#'\\s*\\{%-|\\{%'> <s>
+  <rtag> ::= <s> <#'-%\\}\\s*|%\\}'>
   dquote ::= '\"'
   squote ::= '\\''
   <lparen> ::= <s> '(' <s>
@@ -16,10 +20,12 @@
   <lbrace> ::= <s> '[' <s>
   <rbrace> ::= <s> ']' <s>
 
-  raw-body ::= #'(?s)((?!\\{\\%\\s*endraw\\s*%}).)*'
-  raw-block ::= ltag <'raw'> rtag raw-body ltag <'endraw'> rtag
+  (* The dashes inside the block are ignored: the body is left as is *)
+  raw-body ::= #'(?s)((?!\\{%-?\\s*endraw\\s*-?%\\}).)*'
+  raw-block ::= ltag <'raw'> <s> <#'-?%\\}'> raw-body <#'\\{%-?'> <s> <'endraw'> rtag
 
-  <token> ::= #'[a-zA-Z-_][a-zA-Z0-9-_]*'
+  (* A token can contain a dash, but not the dash of a delimiter *)
+  <token> ::= #'[a-zA-Z-_](?:[a-zA-Z0-9_]|-(?![%}]\\}))*'
   bool ::= 'true' | 'false'
   int ::= #'-?\\d+'
   float ::= #'-?\\d+\\.\\d+'
@@ -42,7 +48,7 @@
   <object> ::= bool / int / float / string / lookup
 
   object-expr ::= <s> object <s> filter* <s>
-  <object-expr-block> ::= <'{{'> object-expr <'}}'>
+  <object-expr-block> ::= <#'\\s*\\{\\{-|\\{\\{'> object-expr <#'-\\}\\}\\s*|\\}\\}'>
 
   filter ::= <'|'> <s> (token | token <s> <':'> <s> args) <s>
   <args> ::= object (<s> <','> <s> object)*

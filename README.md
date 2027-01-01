@@ -21,6 +21,9 @@ In the vein of the [original library](https://github.com/Shopify/liquid),
 wet provides a minimalistic interface comprising `parse` and `render` functions.
 Calling wet from Clojure and ClojureScript is completely identical.
 
+**Note:** In ClojureScript, wet requires a JavaScript engine that supports regex lookbehind.
+Older browsers, like Safari before version 16.4 (2023), are not supported.
+
 [`wet.core`](https://github.com/jacobemcken/wet/blob/master/src/wet/core.cljc)
 is the only namespace you are going to need.
 
